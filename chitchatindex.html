@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FFC4C4">
+    <title>chitchat - Temukan Teman & Pasanganmu</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="#" id="manifest-placeholder">
+    <style>
+        :root {
+            --primary: #FFC4C4;
+            --primary-dark: #FFB0B0;
+            --secondary: #FFE4E4;
+            --dark: #2C3E50;
+            --light: #FFF5F5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--light) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            padding-bottom: 80px;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            box-shadow: 0 2px 20px rgba(255, 196, 196, 0.3);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: white !important;
+        }
+
+        /* Swipe Card Styles */
+        .swipe-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            height: 600px;
+            margin: 20px auto;
+        }
+
+        .swipe-card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            cursor: grab;
+            transition: transform 0.3s ease;
+        }
+
+        .swipe-card:active {
+            cursor: grabbing;
+        }
+
+        .swipe-card img {
+            width: 100%;
+            height: 70%;
+            object-fit: cover;
+        }
+
+        .swipe-info {
+            padding: 20px;
+            height: 30%;
+            overflow-y: auto;
+        }
+
+        .swipe-actions {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 10;
+        }
+
+        .swipe-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            font-size: 1.8rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .swipe-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .btn-nope {
+            background: white;
+            color: #ff4458;
+        }
+
+        .btn-super {
+            background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+            color: white;
+        }
+
+        .btn-like {
+            background: white;
+            color: #00e676;
+        }
+
+        .like-overlay, .nope-overlay {
+            position: absolute;
+            top: 50px;
+            font-size: 4rem;
+            font-weight: bold;
+            padding: 10px 30px;
+            border: 5px solid;
+            border-radius: 10px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 5;
+        }
+
+        .like-overlay {
+            right: 50px;
+            color: #00e676;
+            border-color: #00e676;
+            transform: rotate(20deg);
+        }
+
+        .nope-overlay {
+            left: 50px;
+            color: #ff4458;
+            border-color: #ff4458;
+            transform: rotate(-20deg);
+        }
+
+        /* Tab Navigation */
+        .tab-navigation {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px 0;
+            margin: 20px 0;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            background: white;
+            color: var(--dark);
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        /* User Grid Card */
+        .user-grid-card {
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+        }
+
+        .user-grid-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 196, 196, 0.4);
+        }
+
+        .user-grid-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            position: relative;
+        }
+
+        .badge-custom {
+            background: var(--primary);
+            color: var(--dark);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin: 3px;
+            display: inline-block;
+        }
+
+        .badge-location {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--dark);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .badge-likes {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 68, 88, 0.95);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .match-indicator {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0, 230, 118, 0.95);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 196, 196, 0.5);
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -2px 20px rgba(0,0,0,0.1);
+            padding: 15px 0;
+            z-index: 1000;
+        }
+
+        .bottom-nav .nav-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .bottom-nav .nav-link {
+            color: var(--dark);
+            font-size: 1.5rem;
+            transition: color 0.3s;
+            text-decoration: none;
+            display: block;
+        }
+
+        .bottom-nav .nav-link.active {
+            color: var(--primary);
+        }
+
+        .hero-section {
+            text-align: center;
+            padding: 50px 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: 20px;
+            margin: 20px;
+            box-shadow: 0 10px 30px rgba(255, 196, 196, 0.3);
+        }
+
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.2rem rgba(255, 196, 196, 0.25);
+        }
+
+        .profile-photo {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 5px solid white;
+            object-fit: cover;
+            margin: 20px auto;
+            display: block;
+        }
+
+        .photo-gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .photo-gallery img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .photo-gallery img:hover {
+            transform: scale(1.05);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: var(--primary);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 30px 0 15px 0;
+            padding: 0 20px;
+        }
+
+        .section-header h4 {
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .live-location {
+            background: linear-gradient(135deg, #00e676, #00c853);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="fas fa-heart"></i> chitchat</a>
+            <div class="d-flex gap-2">
+                <span class="live-location pulse">
+                    <i class="fas fa-map-marker-alt"></i> Live
+                </span>
+                <button class="btn btn-light btn-sm" onclick="showProfile()">
+                    <i class="fas fa-user"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div id="mainContent">
+        <!-- Hero Section (First Time) -->
+        <div class="hero-section fade-in" id="heroSection">
+            <h1 class="mb-3"><i class="fas fa-heart"></i> Selamat Datang di chitchat</h1>
+            <p class="lead">Temukan teman baru atau pasangan hidupmu di sekitarmu</p>
+            <p>Fitur lokasi real-time, swipe match, dan banyak lagi!</p>
+            <button class="btn btn-light btn-lg mt-3" onclick="setupProfile()">
+                <i class="fas fa-user-plus"></i> Buat Profil Sekarang
+            </button>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="container d-none" id="tabSection">
+            <div class="tab-navigation">
+                <button class="tab-btn active" onclick="showTab('swipe')">
+                    <i class="fas fa-fire"></i> Swipe
+                </button>
+                <button class="tab-btn" onclick="showTab('nearby')">
+                    <i class="fas fa-location-arrow"></i> Terdekat
+                </button>
+                <button class="tab-btn" onclick="showTab('popular')">
+                    <i class="fas fa-star"></i> Populer
+                </button>
+                <button class="tab-btn" onclick="showTab('matched')">
+                    <i class="fas fa-heart"></i> Kecocokan
+                </button>
+                <button class="tab-btn" onclick="showTab('all')">
+                    <i class="fas fa-users"></i> Semua
+                </button>
+            </div>
+        </div>
+
+        <!-- Swipe Section -->
+        <div class="container d-none" id="swipeSection">
+            <div class="swipe-container">
+                <div id="swipeCards"></div>
+                <div class="swipe-actions">
+                    <button class="swipe-btn btn-nope" onclick="swipeLeft()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <button class="swipe-btn btn-super" onclick="swipeUp()">
+                        <i class="fas fa-star"></i>
+                    </button>
+                    <button class="swipe-btn btn-like" onclick="swipeRight()">
+                        <i class="fas fa-heart"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="text-center mt-3 text-muted">
+                <small><i class="fas fa-hand-pointer"></i> Geser kartu atau gunakan tombol di bawah</small>
+            </div>
+        </div>
+
+        <!-- Grid Section -->
+        <div class="container d-none" id="gridSection">
+            <div class="row g-4" id="userGrid"></div>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading d-none" id="loading">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3">Mencari orang di sekitarmu...</p>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="d-flex justify-content-around">
+            <div class="nav-item">
+                <a href="#" class="nav-link active" onclick="showHome(event)">
+                    <i class="fas fa-fire"></i>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" class="nav-link" onclick="showMatches(event)">
+                    <i class="fas fa-heart"></i>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" class="nav-link" onclick="showMessages(event)">
+                    <i class="fas fa-comments"></i>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="#" class="nav-link" onclick="showProfile(event)">
+                    <i class="fas fa-user"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Setup Modal -->
+    <div class="modal fade" id="profileModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background: var(--primary); color: white;">
+                    <h5 class="modal-title"><i class="fas fa-user-edit"></i> Buat Profil Kamu</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="profileForm">
+                        <div class="text-center mb-4">
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Crect fill='%23FFE4E4' width='150' height='150' rx='75'/%3E%3Ctext x='50%25' y='50%25' font-size='60' text-anchor='middle' dy='.3em' fill='%23FFC4C4'%3E📷%3C/text%3E%3C/svg%3E" 
+                                 class="profile-photo" id="profilePhotoPreview" alt="Profile">
+                            <input type="file" class="form-control mt-3" id="profilePhoto" accept="image/*" required>
+                            <small class="text-muted">Upload foto profil utama (wajib)</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Upload Foto Tambahan (3-6 foto)</label>
+                            <input type="file" class="form-control" id="additionalPhotos" accept="image/*" multiple>
+                            <small class="text-muted">Unggah beberapa foto untuk menarik perhatian</small>
+                            <div class="photo-gallery mt-3" id="photoPreview"></div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Nama Lengkap *</label>
+                                <input type="text" class="form-control" id="fullName" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Usia *</label>
+                                <input type="number" class="form-control" id="age" min="18" max="99" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Gender *</label>
+                                <select class="form-select" id="gender" required>
+                                    <option value="">Pilih</option>
+                                    <option value="male">Pria</option>
+                                    <option value="female">Wanita</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Bio / Tentang Kamu *</label>
+                                <textarea class="form-control" id="bio" rows="3" placeholder="Ceritakan tentang dirimu..." required></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Kota *</label>
+                                <input type="text" class="form-control" id="city" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Pekerjaan / Status *</label>
+                                <input type="text" class="form-control" id="occupation" placeholder="Mahasiswa, Karyawan, dll" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Hobi & Minat * (pisahkan dengan koma)</label>
+                                <input type="text" class="form-control" id="interests" placeholder="Musik, Traveling, Fotografi, Gaming, dll" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Musik Favorit (pisahkan dengan koma)</label>
+                                <input type="text" class="form-control" id="music" placeholder="Pop, Rock, Jazz, K-Pop, dll">
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-save"></i> Simpan Profil
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Detail Modal -->
+    <div class="modal fade" id="userDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-body p-0">
+                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3 bg-white rounded-circle p-2" data-bs-dismiss="modal" style="z-index: 10;"></button>
+                    <div id="userDetailContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // PWA Service Worker
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                self.addEventListener('install', (e) => {
+                    e.waitUntil(caches.open('chitchat-v1').then(cache => cache.addAll(['/'])));
+                });
+                self.addEventListener('fetch', (e) => {
+                    e.respondWith(caches.match(e.request).then(res => res || fetch(e.request)));
+                });
+            `;
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(blob));
+        }
+
+        // Manifest
+        const manifest = {
+            name: "chitchat",
+            short_name: "chitchat",
+            description: "Temukan teman & pasangan di sekitarmu",
+            start_url: "/",
+            display: "standalone",
+            background_color: "#FFF5F5",
+            theme_color: "#FFC4C4",
+            icons: [{
+                src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect fill='%23FFC4C4' width='512' height='512' rx='100'/%3E%3Ctext x='50%25' y='50%25' font-size='280' text-anchor='middle' dy='.35em'%3E💕%3C/text%3E%3C/svg%3E",
+                sizes: "512x512",
+                type: "image/svg+xml"
+            }]
+        };
+        document.getElementById('manifest-placeholder').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+
+        // Sample Users
+        const sampleUsers = [
+            { id: 1, name: "Sarah Putri", age: 22, gender: "female", city: "Jakarta", distance: 2.3, likes: 245, occupation: "Mahasiswa UI", bio: "Suka traveling dan fotografi ✨", interests: ["Fotografi", "Traveling", "Kopi", "Sunset"], music: ["Indie", "Pop"], matchScore: 85, photos: ["data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500'%3E%3Crect fill='%23FFE4E4' width='400' height='500'/%3E%3Ctext x='50%25' y='50%25' font-size='100' text-anchor='middle' dy='.3em'%3E👩%3C/text%3E%3C/svg%3E", "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500'%3E%3Crect fill='%23E4FFE4' width='400' height='500'/%3E%3Ctext x='50%25' y='50%25' font-size='60' text-anchor='middle' dy='.3em'%3E📸%3C/text%3E%3C/svg%3E"] },
+            { id: 2, name: "Budi Santoso", age: 24, gender: "male", city: "Jakarta", distance: 3.5, likes: 189, occupation: "Software Engineer", bio: "Tech enthusiast & coffee lover ☕", interests: ["Programming", "Gaming", "Musik", "Kopi"], music: ["Rock", "EDM"], matchScore: 78, photos: ["data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500'%3E%3Crect fill='%23E4F0FF' width='400' height='500'/%3E%3Ctext x='50%25' y='50%25' font-size='100' text-anchor='middle' dy='.3em'%3E👨‍💻%3C/text%3E%3C/svg%3E"] },
+            { id: 3, name: "Dinda Maharani", age: 21, gender: "female", city: "Jakarta", distance: 5.1, likes: 412, occupation: "Content Creator", bio: "Creating content & spreading positivity 🌸", interests: ["Photography", "Fashion", "Makeup", "Traveling"], music: ["K-Pop", "Pop"], matchScore: 92, photos: ["data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500'%3E%3Crect fill='%23FFE4F0' width='400' height='500'/%3E%3Ctext x='50%25' y='50%25' font-size='100' text-anchor='middle' dy='.3em'%3E👩‍🎨%3C/text%3E%3C/svg%3E"] },
+            { id: 4, name: "Rizky Pratama", age: 25, gender: "male", city: "Jakarta", distance: 7.2, likes: 156, occupation: "Fitness Trainer", bio: "Stay healthy, stay happy 💪", interests: ["Fitness", "Olahraga", "Nutrition", "Yoga"], music: ["Hip-Hop", "R&B"], matchScore: 65, photos: ["data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500'%3E%3Crect fill='%23E4FFE4' width='400' height='500'/%3E%3Ctext x='50%25' y='50%25' font-size='100' text-anchor='middle' dy='.3em'%3E🏋️%3C/text%3E%3C/svg%3E"] },
+            { id: 5, name: "Maya Kusuma", age: 23, gender: "female", city: "Jakarta", distance: 1.8, likes: 328, occupation: "Graphic Designer", bio: "Art is life 🎨", interests: ["Design", "Art", "Music", "Coffee"], music: ["Jazz", "Indie"], matchScore: 88, photos: ["data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500'%3E%3Crect fill='%23F0E4FF' width='400' height='500'/%3E%3Ctext x='50%25' y='50%25' font-size='100' text-anchor='middle' dy='.3em'%3E🎨%3C/text%3E%3C/svg%3E"] },
+            { id: 6, name: "Arief Wibowo", age: 26, gender: "male", city: "Jakarta", distance: 8.5, likes: 203, occupation: "Marketing Manager", bio: "Adventure seeker 🌄", interests: ["Hiking", "Photography", "Travel", "Nature"], music: ["Acoustic", "Folk"], matchScore: 71, photos: ["data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500'%3E%3Crect fill='%23FFE4D4' width='400' height='500'/%3E%3Ctext x='50%25' y='50%25' font-size='100' text-anchor='middle' dy='.3em'%3E🏔️%3C/text%3E%3C/svg%3E"] },
+            { id: 7, name: "Putri Andriani", age: 20, gender: "female", city: "Jakarta", distance: 4.3, likes: 567, occupation: "Mahasiswa", bio: "Bookworm & cat lover 📚🐱", interests: ["Reading", "Writing", "Cats", "Coffee"], music: ["Classic", "Indie"], matchScore: 82, photos: ["data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500'%3E%3Crect fill='%23FFF4E4' width='400' height='500'/%3E%3Ctext x='50%25' y='50%25' font-size='100' text-anchor='middle' dy='.3em'%3E📚%3C/text%3E%3C/svg%3E"] },
+            { id: 8, name: "Fikri Ramadhan", age: 27, gender: "male", city: "Jakarta", distance: 6.7, likes: 278, occupation: "Entrepreneur", bio: "Building dreams 🚀", interests: ["Business", "Technology", "Travel", "Networking"], music: ["Pop", "Electronic"], matchScore: 74, photos: ["data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500'%3E%3Crect fill='%23E4E4FF' width='400' height='500'/%3E%3Ctext x='50%25' y='50%25' font-size='100' text-anchor='middle' dy='.3em'%3E🚀%3C/text%3E%3C/svg%3E"] }
+        ];
+
+        let currentUser = null;
+        let swipeIndex = 0;
+        let currentTab = 'swipe';
+        let startX, startY, isDragging = false;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            setupPhotoPreview();
+            const savedUser = JSON.parse(localStorage.getItem('chitchatUser') || 'null');
+            if (savedUser) {
+                currentUser = savedUser;
+                showMainApp();
+            }
+
+            // Request location
+            if (navigator.geolocation) {
+                navigator.geolocation.watchPosition(() => {}, () => {});
+            }
+        });
+
+        // Photo Preview
+        function setupPhotoPreview() {
+            document.getElementById('profilePhoto')?.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        document.getElementById('profilePhotoPreview').src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            document.getElementById('additionalPhotos')?.addEventListener('change', (e) => {
+                const preview = document.getElementById('photoPreview');
+                preview.innerHTML = '';
+                Array.from(e.target.files).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        preview.appendChild(img);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            });
+        }
+
+        // Profile Setup
+        function setupProfile() {
+            const modal = new bootstrap.Modal(document.getElementById('profileModal'));
+            modal.show();
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const photoFile = document.getElementById('profilePhoto').files[0];
+            const reader = new FileReader();
+            
+            reader.onload = (e) => {
+                const additionalPhotos = [];
+                const additionalFiles = document.getElementById('additionalPhotos').files;
+                
+                let photosProcessed = 0;
+                if (additionalFiles.length > 0) {
+                    Array.from(additionalFiles).forEach(file => {
+                        const r = new FileReader();
+                        r.onload = (e) => {
+                            additionalPhotos.push(e.target.result);
+                            photosProcessed++;
+                            if (photosProcessed === additionalFiles.length) {
+                                saveUser(e.target.result, additionalPhotos);
+                            }
+                        };
+                        r.readAsDataURL(file);
+                    });
+                } else {
+                    saveUser(e.target.result, []);
+                }
+            };
+
+            reader.readAsDataURL(photoFile);
+        });
+
+        function saveUser(mainPhoto, additionalPhotos) {
+            const userData = {
+                id: Date.now(),
+                name: document.getElementById('fullName').value,
+                age: parseInt(document.getElementById('age').value),
+                gender: document.getElementById('gender').value,
+                city: document.getElementById('city').value,
+                occupation: document.getElementById('occupation').value,
+                bio: document.getElementById('bio').value,
+                interests: document.getElementById('interests').value.split(',').map(i => i.trim()),
+                music: document.getElementById('music').value.split(',').map(m => m.trim()),
+                photos: [mainPhoto, ...additionalPhotos],
+                distance: 0,
+                likes: 0,
+                matchScore: 0
+            };
+
+            currentUser = userData;
+            localStorage.setItem('chitchatUser', JSON.stringify(userData));
+            
+            const modal = bootstrap.Modal.getInstance(document.getElementById('profileModal'));
+            modal.hide();
+            
+            showMainApp();
+        }
+
+        function showMainApp() {
+            document.getElementById('heroSection').classList.add('d-none');
+            document.getElementById('tabSection').classList.remove('d-none');
+            document.getElementById('loading').classList.remove('d-none');
+            
+            setTimeout(() => {
+                document.getElementById('loading').classList.add('d-none');
+                showTab('swipe');
+            }, 1500);
+        }
+
+        // Tab Navigation
+        function showTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event?.target.closest('.tab-btn')?.classList.add('active');
+
+            document.getElementById('swipeSection').classList.add('d-none');
+            document.getElementById('gridSection').classList.add('d-none');
+
+            if (tab === 'swipe') {
+                document.getElementById('swipeSection').classList.remove('d-none');
+                loadSwipeCards();
+            } else {
+                document.getElementById('gridSection').classList.remove('d-none');
+                loadGridUsers(tab);
+            }
+        }
+
+        // Swipe Cards
+        function loadSwipeCards() {
+            const container = document.getElementById('swipeCards');
+            container.innerHTML = '';
+            
+            const users = [...sampleUsers].reverse();
+            users.forEach((user, index) => {
+                const card = createSwipeCard(user, index);
+                container.appendChild(card);
+            });
+        }
+
+        function createSwipeCard(user, index) {
+            const card = document.createElement('div');
+            card.className = 'swipe-card';
+            card.id = `card-${index}`;
+            card.style.zIndex = sampleUsers.length - index;
+            
+            card.innerHTML = `
+                <div class="like-overlay">LIKE</div>
+                <div class="nope-overlay">NOPE</div>
+                <img src="${user.photos[0]}" alt="${user.name}">
+                <div class="swipe-info">
+                    <h4>${user.name}, ${user.age}</h4>
+                    <p class="text-muted mb-2">
+                        <i class="fas fa-map-marker-alt"></i> ${user.distance} km • 
+                        <i class="fas fa-briefcase"></i> ${user.occupation}
+                    </p>
+                    <p class="small">${user.bio}</p>
+                    <div>
+                        ${user.interests.slice(0, 4).map(i => 
+                            `<span class="badge-custom">${i}</span>`
+                        ).join('')}
+                    </div>
+                </div>
+            `;
+
+            // Touch/Mouse events
+            card.addEventListener('mousedown', startDrag);
+            card.addEventListener('touchstart', startDrag);
+            
+            return card;
+        }
+
+        function startDrag(e) {
+            if (e.target.closest('.swipe-actions')) return;
+            
+            isDragging = true;
+            const card = e.currentTarget;
+            const touch = e.type === 'touchstart' ? e.touches[0] : e;
+            
+            startX = touch.clientX;
+            startY = touch.clientY;
+
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('touchmove', drag);
+            document.addEventListener('mouseup', endDrag);
+            document.addEventListener('touchend', endDrag);
+
+            function drag(e) {
+                if (!isDragging) return;
+                
+                const touch = e.type === 'touchmove' ? e.touches[0] : e;
+                const deltaX = touch.clientX - startX;
+                const deltaY = touch.clientY - startY;
+                
+                card.style.transform = `translate(${deltaX}px, ${deltaY}px) rotate(${deltaX * 0.1}deg)`;
+                
+                const likeOverlay = card.querySelector('.like-overlay');
+                const nopeOverlay = card.querySelector('.nope-overlay');
+                
+                if (deltaX > 50) {
+                    likeOverlay.style.opacity = Math.min(deltaX / 100, 1);
+                    nopeOverlay.style.opacity = 0;
+                } else if (deltaX < -50) {
+                    nopeOverlay.style.opacity = Math.min(Math.abs(deltaX) / 100, 1);
+                    likeOverlay.style.opacity = 0;
+                } else {
+                    likeOverlay.style.opacity = 0;
+                    nopeOverlay.style.opacity = 0;
+                }
+            }
+
+            function endDrag(e) {
+                isDragging = false;
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('touchmove', drag);
+                document.removeEventListener('mouseup', endDrag);
+                document.removeEventListener('touchend', endDrag);
+
+                const touch = e.type === 'touchend' ? e.changedTouches[0] : e;
+                const deltaX = touch.clientX - startX;
+
+                if (Math.abs(deltaX) > 100) {
+                    card.style.transition = 'transform 0.3s ease';
+                    card.style.transform = `translate(${deltaX > 0 ? 1000 : -1000}px, ${deltaY}px) rotate(${deltaX * 0.2}deg)`;
+                    
+                    setTimeout(() => {
+                        card.remove();
+                        swipeIndex++;
+                        if (swipeIndex >= sampleUsers.length) {
+                            document.getElementById('swipeCards').innerHTML = `
+                                <div class="text-center p-5">
+                                    <h4>Tidak ada lagi profil</h4>
+                                    <p class="text-muted">Coba lagi nanti atau ubah filter pencarian</p>
+                                    <button class="btn btn-primary mt-3" onclick="loadSwipeCards(); swipeIndex = 0;">
+                                        <i class="fas fa-redo"></i> Muat Ulang
+                                    </button>
+                                </div>
+                            `;
+                        }
+                    }, 300);
+                    
+                    if (deltaX > 0) {
+                        console.log('Liked!');
+                    } else {
+                        console.log('Noped!');
+                    }
+                } else {
+                    card.style.transition = 'transform 0.3s ease';
+                    card.style.transform = '';
+                    setTimeout(() => {
+                        card.style.transition = '';
+                        card.querySelector('.like-overlay').style.opacity = 0;
+                        card.querySelector('.nope-overlay').style.opacity = 0;
+                    }, 300);
+                }
+            }
+        }
+
+        function swipeLeft() {
+            const cards = document.querySelectorAll('.swipe-card');
+            const currentCard = cards[cards.length - 1];
+            if (currentCard) {
+                currentCard.style.transition = 'transform 0.3s ease';
+                currentCard.style.transform = 'translate(-1000px, 0) rotate(-30deg)';
+                setTimeout(() => {
+                    currentCard.remove();
+                    swipeIndex++;
+                    checkSwipeEnd();
+                }, 300);
+            }
+        }
+
+        function swipeRight() {
+            const cards = document.querySelectorAll('.swipe-card');
+            const currentCard = cards[cards.length - 1];
+            if (currentCard) {
+                currentCard.style.transition = 'transform 0.3s ease';
+                currentCard.style.transform = 'translate(1000px, 0) rotate(30deg)';
+                setTimeout(() => {
+                    currentCard.remove();
+                    swipeIndex++;
+                    checkSwipeEnd();
+                    alert('❤️ Match! Profil ini menyukai kamu kembali!');
+                }, 300);
+            }
+        }
+
+        function swipeUp() {
+            const cards = document.querySelectorAll('.swipe-card');
+            const currentCard = cards[cards.length - 1];
+            if (currentCard) {
+                currentCard.style.transition = 'transform 0.3s ease';
+                currentCard.style.transform = 'translate(0, -1000px) scale(1.2)';
+                setTimeout(() => {
+                    currentCard.remove();
+                    swipeIndex++;
+                    checkSwipeEnd();
+                    alert('⭐ Super Like dikirim!');
+                }, 300);
+            }
+        }
+
+        function checkSwipeEnd() {
+            if (swipeIndex >= sampleUsers.length) {
+                document.getElementById('swipeCards').innerHTML = `
+                    <div class="text-center p-5">
+                        <h4>Tidak ada lagi profil</h4>
+                        <p class="text-muted">Coba lagi nanti atau ubah filter pencarian</p>
+                        <button class="btn btn-primary mt-3" onclick="loadSwipeCards(); swipeIndex = 0;">
+                            <i class="fas fa-redo"></i> Muat Ulang
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // Grid Users
+        function loadGridUsers(filter) {
+            let users = [...sampleUsers];
+            
+            if (filter === 'nearby') {
+                users.sort((a, b) => a.distance - b.distance);
+            } else if (filter === 'popular') {
+                users.sort((a, b) => b.likes - a.likes);
+            } else if (filter === 'matched') {
+                users.sort((a, b) => b.matchScore - a.matchScore);
+            }
+
+            displayGridUsers(users, filter);
+        }
+
+        function displayGridUsers(users, filter) {
+            const container = document.getElementById('userGrid');
+            container.innerHTML = '';
+
+            users.forEach(user => {
+                const col = document.createElement('div');
+                col.className = 'col-md-6 col-lg-4 fade-in';
+                col.innerHTML = `
+                    <div class="user-grid-card" onclick="showUserDetail(${user.id})">
+                        <div style="position: relative;">
+                            <img src="${user.photos[0]}" class="user-grid-img" alt="${user.name}">
+                            <span class="badge-location">
+                                <i class="fas fa-map-marker-alt"></i> ${user.distance} km
+                            </span>
+                            ${filter === 'popular' ? `
+                                <span class="badge-likes">
+                                    <i class="fas fa-heart"></i> ${user.likes}
+                                </span>
+                            ` : ''}
+                            ${filter === 'matched' ? `
+                                <span class="match-indicator">
+                                    ${user.matchScore}% Match
+                                </span>
+                            ` : ''}
+                        </div>
+                        <div class="card-body">
+                            <h5 class="mb-1">${user.name}, ${user.age}</h5>
+                            <p class="text-muted small mb-2">
+                                <i class="fas fa-briefcase"></i> ${user.occupation}
+                            </p>
+                            <p class="small mb-2">${user.bio}</p>
+                            <div>
+                                ${user.interests.slice(0, 3).map(i => 
+                                    `<span class="badge-custom">${i}</span>`
+                                ).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(col);
+            });
+        }
+
+        // User Detail
+        function showUserDetail(userId) {
+            const user = sampleUsers.find(u => u.id === userId);
+            if (!user) return;
+
+            const content = `
+                <div class="photo-gallery" style="grid-template-columns: 1fr;">
+                    ${user.photos.map(photo => 
+                        `<img src="${photo}" style="height: 400px; border-radius: 0;">`
+                    ).join('')}
+                </div>
+                <div class="p-4">
+                    <h3>${user.name}, ${user.age}</h3>
+                    <p class="text-muted">
+                        <i class="fas fa-map-marker-alt"></i> ${user.city} • ${user.distance} km
+                    </p>
+                    <p class="text-muted">
+                        <i class="fas fa-briefcase"></i> ${user.occupation}
+                    </p>
+                    <div class="mb-3">
+                        <span class="badge" style="background: #00e676; color: white; padding: 8px 15px; border-radius: 20px;">
+                            ${user.matchScore}% Kecocokan
+                        </span>
+                        <span class="badge" style="background: #ff4458; color: white; padding: 8px 15px; border-radius: 20px;">
+                            <i class="fas fa-heart"></i> ${user.likes} Likes
+                        </span>
+                    </div>
+                    <hr>
+                    <h5><i class="fas fa-user"></i> Tentang</h5>
+                    <p>${user.bio}</p>
+                    <hr>
+                    <h5><i class="fas fa-heart"></i> Hobi & Minat</h5>
+                    <div class="mb-3">
+                        ${user.interests.map(i => 
+                            `<span class="badge-custom">${i}</span>`
+                        ).join('')}
+                    </div>
+                    ${user.music.length > 0 ? `
+                        <h5><i class="fas fa-music"></i> Musik Favorit</h5>
+                        <div class="mb-3">
+                            ${user.music.map(m => 
+                                `<span class="badge-custom">${m}</span>`
+                            ).join('')}
+                        </div>
+                    ` : ''}
+                    <div class="d-flex gap-2 mt-4">
+                        <button class="btn btn-outline-danger flex-fill" style="border-radius: 25px;">
+                            <i class="fas fa-times"></i> Skip
+                        </button>
+                        <button class="btn btn-primary flex-fill" onclick="likeUser(${user.id})">
+                            <i class="fas fa-heart"></i> Like
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('userDetailContent').innerHTML = content;
+            const modal = new bootstrap.Modal(document.getElementById('userDetailModal'));
+            modal.show();
+        }
+
+        function likeUser(userId) {
+            alert('❤️ Kamu menyukai profil ini! Menunggu balasan...');
+        }
+
+        // Bottom Navigation
+        function showHome(e) {
+            e?.preventDefault();
+            updateActiveNav(e?.target);
+            showTab('swipe');
+        }
+
+        function showMatches(e) {
+            e?.preventDefault();
+            updateActiveNav(e?.target);
+            alert('💕 Fitur Matches: Lihat semua orang yang match dengan kamu!');
+        }
+
+        function showMessages(e) {
+            e?.preventDefault();
+            updateActiveNav(e?.target);
+            alert('💬 Fitur Chat: Mulai ngobrol dengan match-mu!');
+        }
+
+        function showProfile(e) {
+            e?.preventDefault();
+            if (e) updateActiveNav(e.target);
+            
+            if (!currentUser) {
+                setupProfile();
+                return;
+            }
+
+            const content = `
+                <div style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); padding: 30px; text-align: center; color: white;">
+                    <img src="${currentUser.photos[0]}" class="profile-photo">
+                    <h3>${currentUser.name}, ${currentUser.age}</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> ${currentUser.city}</p>
+                </div>
+                <div class="p-4">
+                    <h5>Foto Profil</h5>
+                    <div class="photo-gallery mb-4">
+                        ${currentUser.photos.map(p => `<img src="${p}">`).join('')}
+                    </div>
+                    <h5><i class="fas fa-user"></i> Bio</h5>
+                    <p>${currentUser.bio}</p>
+                    <h5><i class="fas fa-briefcase"></i> Pekerjaan</h5>
+                    <p>${currentUser.occupation}</p>
+                    <h5><i class="fas fa-heart"></i> Minat</h5>
+                    <div class="mb-3">
+                        ${currentUser.interests.map(i => `<span class="badge-custom">${i}</span>`).join('')}
+                    </div>
+                    <button class="btn btn-primary w-100 mb-2" onclick="setupProfile()">
+                        <i class="fas fa-edit"></i> Edit Profil
+                    </button>
+                    <button class="btn btn-outline-danger w-100" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Keluar
+                    </button>
+                </div>
+            `;
+
+            document.getElementById('userDetailContent').innerHTML = content;
+            const modal = new bootstrap.Modal(document.getElementById('userDetailModal'));
+            modal.show();
+        }
+
+        function updateActiveNav(target) {
+            document.querySelectorAll('.bottom-nav .nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            target?.closest('.nav-link')?.classList.add('active');
+        }
+
+        function logout() {
+            if (confirm('Yakin ingin keluar?')) {
+                localStorage.removeItem('chitchatUser');
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
